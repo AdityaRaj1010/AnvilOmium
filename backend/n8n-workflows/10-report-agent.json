@@ -1,0 +1,128 @@
+{
+  "name": "Funding Report agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "funding-report-agent",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-agent-010",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        32,
+        304
+      ],
+      "webhookId": "funding-report-agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this campaign funding data and generate a decision-ready funding report.\n\nCampaign: {{ $json.body.campaignName }}\nTarget: ${{ $json.body.targetAmount }}\nCurrent: ${{ $json.body.currentAmount }}\nSponsors: {{ JSON.stringify($json.body.sponsors) }}\n\nGenerate a JSON report with:\n1. campaignStatus: ONE of [ON_TRACK, AT_RISK, BEHIND, AHEAD]\n2. overallProgress: percentage (0-100)\n3. sponsorCounts: count by each CRM stage (PROSPECTED, CONTACTED, INTERESTED, NEGOTIATING, CLOSED, REJECTED)\n4. expectedFunding: sum of (amount * confidence/100) for non-CLOSED sponsors + confirmed funding\n5. confirmedFunding: sum of amounts where stage is CLOSED\n6. topSponsors: array of top 3 sponsors by amount (name, amount, stage)\n7. dealRisks: array of sponsors with potential issues (sponsor, risk, severity: HIGH/MEDIUM/LOW)\n8. nextActions: array of 3-5 specific action items for the team\n\nRules:\n- Output ONLY valid JSON matching the schema\n- Do NOT include markdown code blocks, explanations, or emojis\n- Do NOT invent data not present in the input\n- If a value cannot be determined, use null\n- Calculate all numbers accurately from the provided data",
+        "options": {
+          "systemMessage": "You are a Funding Report Agent for an autonomous sponsorship platform. Your role is to analyze structured campaign data and generate concise, decision-ready JSON reports. You must output ONLY the raw JSON object with no markdown formatting, no code blocks, and no explanatory text."
+        }
+      },
+      "id": "e0351696-9cc1-40a0-a76a-8a3b9e6d47c5",
+      "name": "Funding Report Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        464,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "130a1538-0fb0-4bfb-9e74-ae327fd7c053",
+      "name": "OpenAI GPT-5",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        528
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "dYuDtyM7XyRZvfIv",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = items[0].json.output;\n\nlet jsonData;\nif (typeof output === \"string\") {\n  const cleaned = output.replace(/```json\\n?|```/g, \"\").trim();\n  jsonData = JSON.parse(cleaned);\n} else {\n  jsonData = output;\n}\n\nreturn [{ json: jsonData }];"
+      },
+      "id": "4c450b48-e147-4a82-95e7-d423e808070b",
+      "name": "Parse JSON Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        512
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI GPT-5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Funding Report Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Funding Report Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse JSON Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Funding Report Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0fa5773d-7a17-4937-8b0a-7613257d2733",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ddad7af89f6f3eb95c26d90debcbb67c87b36dac89ddc636c25f87d6a44ce2da"
+  },
+  "id": "z0Ofh9Cim7T8NIm1",
+  "tags": []
+}

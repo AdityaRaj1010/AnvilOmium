@@ -1,0 +1,72 @@
+{
+  "name": "FundForge — 05 Proposal Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "proposal-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-proposal",
+      "name": "Webhook — Proposal",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "proposal-agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst { campaign, sponsor } = body;\n\nconst tiers = campaign.strategy?.sponsorshipTiers || [];\nconst tiersText = tiers.map(t => `${t.name} — ₹${t.amount}: ${t.benefits.join(', ')}`).join('\\n');\n\nconst prompt = `Write a warm, professional sponsorship outreach email from ${campaign.orgName} to ${sponsor.name}.\n\nEvent: ${campaign.eventName}\nOrg: ${campaign.orgName}\nLocation: ${campaign.location}\nDate: ${campaign.eventDate ? new Date(campaign.eventDate).toDateString() : 'TBD'}\nAudience: ${campaign.audienceSize}+ ${campaign.audienceType}\nFunding Goal: ₹${campaign.fundingGoal}\nSponsor fit reason: ${sponsor.fitReason || 'Strong alignment with our audience'}\nNeeds: ${(campaign.needs || []).join(', ')}\n\nSponsorship Tiers:\n${tiersText}\n\nReturn ONLY valid JSON, no markdown:\n{\n  \"emailSubject\": \"...\",\n  \"emailBody\": \"...\",\n  \"proposalHtml\": \"<p>Full HTML proposal content here</p>\"\n}`;\n\nreturn [{ json: { prompt, campaign, sponsor } }];"
+      },
+      "id": "build-prompt-proposal",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": { "__rl": true, "value": "gpt-4o-mini", "mode": "list" },
+        "messages": { "values": [{ "content": "={{ $json.prompt }}" }] },
+        "options": { "temperature": 0.6, "maxTokens": 1500 }
+      },
+      "id": "openai-proposal",
+      "name": "OpenAI — Proposal",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.4,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.message?.content || $input.first().json.text || '{}';\nconst { campaign, sponsor } = $('Build Prompt').first().json;\nlet parsed;\ntry {\n  const clean = raw.replace(/```json|```/g, '').trim();\n  parsed = JSON.parse(clean);\n} catch (e) {\n  parsed = {\n    emailSubject: `Sponsorship Opportunity: ${campaign.eventName} x ${sponsor.name}`,\n    emailBody: `Dear ${sponsor.name} Team,\\n\\nWe are excited to invite you to sponsor ${campaign.eventName} by ${campaign.orgName}.\\n\\nRegards,\\n${campaign.orgName}`,\n    proposalHtml: `<h1>${campaign.eventName}</h1><p>Sponsorship proposal for ${sponsor.name}</p>`\n  };\n}\nparsed.sponsorshipTiers = campaign.strategy?.sponsorshipTiers || [];\nparsed.status = 'READY';\nreturn [{ json: parsed }];"
+      },
+      "id": "parse-proposal",
+      "name": "Parse Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}"
+      },
+      "id": "respond-proposal",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1160, 300]
+    }
+  ],
+  "connections": {
+    "Webhook — Proposal": { "main": [[{ "node": "Build Prompt", "type": "main", "index": 0 }]] },
+    "Build Prompt": { "main": [[{ "node": "OpenAI — Proposal", "type": "main", "index": 0 }]] },
+    "OpenAI — Proposal": { "main": [[{ "node": "Parse Response", "type": "main", "index": 0 }]] },
+    "Parse Response": { "main": [[{ "node": "Respond", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "fundforge" }]
+}

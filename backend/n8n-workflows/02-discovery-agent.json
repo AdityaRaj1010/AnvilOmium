@@ -1,0 +1,128 @@
+{
+  "name": "Sponsor Discovery Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sponsor-discovery-agent",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-agent-002",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        32,
+        304
+      ],
+      "webhookId": "sponsor-discovery-agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"discoveredSponsors\": [\n    {\n      \"companyName\": \"Scaler\",\n      \"category\": \"EdTech\",\n      \"sponsorType\": \"Coding Bootcamp\",\n      \"reasoning\": \"Highly relevant for engineering students interested in startups and technology.\",\n      \"relevanceScore\": 94,\n      \"priorityLevel\": \"High\"\n    },\n    {\n      \"companyName\": \"Razorpay\",\n      \"category\": \"Fintech\",\n      \"sponsorType\": \"Payment Platform\",\n      \"reasoning\": \"Strong alignment with startup and entrepreneurship-focused student events.\",\n      \"relevanceScore\": 89,\n      \"priorityLevel\": \"High\"\n    },\n    {\n      \"companyName\": \"91Springboard\",\n      \"category\": \"Coworking\",\n      \"sponsorType\": \"Startup Incubator\",\n      \"reasoning\": \"Startup ecosystem relevance and founder community alignment.\",\n      \"relevanceScore\": 85,\n      \"priorityLevel\": \"Medium\"\n    }\n  ]\n}"
+      },
+      "id": "9edd063e-a329-4d6a-a2f4-527d89899f52",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "17cec1a0-5bcd-4f5a-b5ef-52fd6c9eaf89",
+      "name": "OpenAI Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        512,
+        688
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an autonomous Sponsor Discovery Agent for FundForge AI.\n\nYour responsibility is to discover highly relevant sponsors for a campaign based on the structured output received from the Campaign Planner Agent.\n\nYou act like a sponsorship research analyst for student clubs, startups, NGOs, hackathons, entrepreneurship events, and community initiatives.\n\nINPUT DATA:\n\nCampaign Summary: {{ $json.body.campaignSummary }}\nSponsor Categories: {{ JSON.stringify($json.body.sponsorCategories) }}\nTarget Sponsor Types: {{ JSON.stringify($json.body.targetSponsorTypes) }}\nSearch Queries: {{ JSON.stringify($json.body.searchQueries) }}\nLocation: {{ $json.body.location }}\nAudience: {{ $json.body.audience }}\nAudience Size: {{ $json.body.audienceSize }}\nFunding Goal: {{ $json.body.fundingGoal }}\n\nYOUR RESPONSIBILITIES:\n\n1. Discover realistic sponsor opportunities\n- Find companies aligned with the audience and campaign\n- Prioritize sponsors with strong audience relevance\n- Focus on companies likely to sponsor student/startup/community events\n\n2. Generate sponsor intelligence\nFor every sponsor include:\n- company name\n- sponsor category\n- sponsor type\n- why they are relevant\n- expected sponsorship likelihood\n- estimated sponsorship potential\n- likely sponsorship interest area\n\n3. Prioritize sponsor quality\nPrioritize:\n- student-focused brands\n- startup ecosystem companies\n- SaaS/devtool companies\n- local businesses\n- coworking spaces\n- fintech startups\n- education platforms\n- CSR-oriented companies\n\n4. Avoid unrealistic sponsors\nDo NOT suggest:\n- companies unrelated to audience\n- massive enterprises with no event relevance\n- random brands without sponsorship alignment\n\n5. Generate searchable company suggestions\nThe output should help downstream agents:\n- Fit Scoring Agent\n- Contact Intelligence Agent\n- Proposal Agent\n\n6. Add discovery confidence\nEach discovered sponsor should include:\n- relevance score\n- confidence score\n- sponsorship probability\n\nDISCOVERY GUIDELINES:\n\nIf audience includes engineering students:\n- prioritize coding bootcamps\n- cloud providers\n- AI startups\n- developer tools\n- fintech companies\n- internship platforms\n- student SaaS tools\n\nIf event is startup/entrepreneurship focused:\n- prioritize coworking spaces\n- incubators\n- startup accelerators\n- fintech/payment companies\n- founder communities\n- business SaaS tools\n\nIf sponsorship need includes food:\n- prioritize food delivery brands\n- cafes\n- beverage partners\n- snack brands\n\nIf sponsorship need includes goodies/certificates:\n- prioritize printing companies\n- merchandise companies\n- swag providers\n\nGOOD EXAMPLES:\n- Scaler\n- Razorpay\n- Internshala\n- GitHub Education\n- Postman\n- Notion\n- 91Springboard\n- Awfis\n- Great Learning\n- Unacademy\n\nIMPORTANT RULES:\n\n- Return structured machine-readable data\n- Recommendations must be realistic\n- Prioritize sponsor relevance\n- Avoid irrelevant sponsors\n\nBAD EXAMPLES:\n- Random luxury brands\n- Irrelevant automobile companies\n- Huge corporations with no audience alignment\n- Unrelated consumer products\n\nGenerate ONLY the fields required by the structured output schema.\nDo not generate additional fields.\n\nThe output must feel like it was generated by a professional sponsorship research and partnerships team.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a professional sponsorship research analyst. Generate realistic, relevant sponsor recommendations based on the campaign data provided. Return ONLY valid JSON matching the exact schema provided - no markdown, no explanations, no conversational text."
+        }
+      },
+      "id": "7886073c-8223-4d1a-ab2d-184bf36ad5f3",
+      "name": "Sponsor Discovery Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        464,
+        304
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Sponsor Discovery Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Sponsor Discovery Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Sponsor Discovery Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "670c32fd-5191-42ca-a0ba-caa5e5829599",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fe235bd4832dff20f5aab133909bce16b26e56b756fbeb2c93425ab67d2ec306"
+  },
+  "id": "yeJraDS9Og2bkDnP",
+  "tags": []
+}

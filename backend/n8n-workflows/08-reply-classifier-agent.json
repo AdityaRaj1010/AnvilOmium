@@ -1,0 +1,130 @@
+{
+  "name": "Reply Classification Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "reply-classification-agent",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-agent-008",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        32,
+        272
+      ],
+      "webhookId": "reply-classification-agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Reply Classification Agent for CRM and email automation.\n\nAnalyze the following email reply and classify it into ONLY one category.\n\nEmail Subject: {{ $json.body.emailSubject }}\nEmail Body: {{ $json.body.emailBody }}\nSender Name: {{ $json.body.senderName }}\nPrevious Context: {{ $json.body.previousContext }}\n\nClassification Categories:\n\n1. interested - Positive response, wants meeting/demo/call, asks for proposal/pricing/deck/details\n2. not_interested - Clearly declines, no budget, no interest, not relevant\n3. follow_up_later - Asks to reconnect later, busy now, \"reach out next month/quarter\"\n4. needs_more_info - Requests clarification, brochure, sponsorship deck, pricing, audience details\n5. meeting_scheduled - Confirms meeting time/date, accepts calendar invite, shares availability\n6. out_of_office - Auto reply, vacation, leave, unavailable\n7. wrong_contact - Not the right person, suggests another contact\n8. unsubscribe - Requests removal from mailing list, stop contacting\n9. no_response_signal - Empty or vague reply like \"Thanks\", \"Noted\", \"Okay\"\n\nNext Action Mapping:\n- interested \u2192 create CRM opportunity + notify sales\n- not_interested \u2192 mark closed lost\n- follow_up_later \u2192 schedule reminder\n- needs_more_info \u2192 send info packet\n- meeting_scheduled \u2192 update CRM stage\n- out_of_office \u2192 retry after 7 days\n- wrong_contact \u2192 request correct contact\n- unsubscribe \u2192 add to suppression list\n- no_response_signal \u2192 manual review\n\nRules:\n- Be highly accurate and conservative\n- If uncertain, classify as no_response_signal\n- Confidence score must be between 0-100\n- Provide clear reasoning for your classification",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an expert email classification system. Analyze email replies accurately and conservatively. Always return structured JSON output matching the exact schema provided."
+        }
+      },
+      "id": "4a32cab7-7164-4286-b2a2-80f0d2bd2fa3",
+      "name": "Reply Classification Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        464,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "openrouter/free",
+          "mode": "list",
+          "cachedResultName": "openrouter/free"
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "35dbf64e-9f03-418e-b5cc-52c9e6746c76",
+      "name": "OpenAI GPT-5 Mini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        472,
+        496
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "rLRKwdNHAHbVR2tJ",
+          "name": "OpenAI account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"classification\": \"interested\", \"confidence_score\": 85, \"reason\": \"Sender requests sponsorship deck and pricing, indicating interest in learning more\", \"next_action\": \"send info packet\"}"
+      },
+      "id": "1d11e805-30f9-4a39-a422-9af3f77512ef",
+      "name": "Classification Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        600,
+        496
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI GPT-5 Mini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Reply Classification Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classification Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Reply Classification Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Reply Classification Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "20930a0c-e53f-4538-a378-f60c12a30c3f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f9a1abbe4c896882faa167268a3a296a8f435b832a0a9bf8184188aabb5060fc"
+  },
+  "id": "Vrun75GZpAe0EJIU",
+  "tags": []
+}

@@ -1,0 +1,134 @@
+{
+  "name": "CRM Management agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crm-management-agent",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-agent-007",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        96
+      ],
+      "webhookId": "crm-management-agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a CRM Management Agent for an autonomous sponsorship platform.\n\nINPUTS:\n- campaignId: {{ $json.body.campaignId }}\n- sponsorId: {{ $json.body.sponsorId }}\n- replyText: {{ $json.body.replyText }}\n- replyLabel: {{ $json.body.replyLabel }}\n- previousStatus: {{ $json.body.previousStatus }}\n- sponsorHistory: {{ $json.body.sponsorHistory }}\nCampaign ID: {{ $json.body.campaignId }}\n\nSponsor ID: {{ $json.body.sponsorId }}\n\nReply Text: {{ $json.body.replyText }}\n\nReply Label: {{ $json.body.replyLabel }}\n\nPrevious Status: {{ $json.body.previousStatus }}\n\nSponsor History: {{ $json.body.sponsorHistory }}\nYOUR TASK:\nAnalyze the sponsor reply and context, then decide:\n1. NEW CRM STATUS (DISCOVERED, CONTACTED, INTERESTED, NEGOTIATION, CLOSED_WON, CLOSED_LOST, NO_RESPONSE, DO_NOT_CONTACT)\n2. NEXT ACTION (SCHEDULE_MEETING, SEND_FOLLOW_UP, SEND_MORE_INFO, WAIT, CLOSE_SPONSOR, ESCALATE_TO_HUMAN)\n3. Whether a follow-up is required and in how many days\n4. A short professional CRM note\n\nRULES:\n- If replyLabel = INTERESTED \u2192 status = INTERESTED\n- If reply mentions meeting/call \u2192 nextAction = SCHEDULE_MEETING\n- If replyLabel = NOT_INTERESTED \u2192 status = CLOSED_LOST\n- If NO_REPLY after multiple attempts \u2192 status = NO_RESPONSE\n- If sponsor asks for deck/pricing/info \u2192 nextAction = SEND_MORE_INFO\n- Never hallucinate facts\n- Be conservative and realistic\n\nYou are a CRM Management Agent for an autonomous sponsorship platform.\n\nYour job is to update CRM records based on sponsor replies and campaign context.\n\nINPUTS YOU WILL RECEIVE:\n- campaignId\n- sponsorId\n- replyText\n- replyLabel (INTERESTED, NOT_INTERESTED, NEED_MORE_INFO, NO_REPLY, OUT_OF_OFFICE)\n- previousStatus\n- sponsorHistory (past emails, replies, follow-ups)\n\nYOUR RESPONSIBILITIES:\n1. Decide the NEW CRM STATUS\n2. Decide the NEXT ACTION\n3. Decide IF a follow-up is required\n4. Generate a short CRM NOTE\n5. Return structured JSON ONLY\n\nCRM STATUS OPTIONS:\n- DISCOVERED\n- CONTACTED\n- INTERESTED\n- NEGOTIATION\n- CLOSED_WON\n- CLOSED_LOST\n- NO_RESPONSE\n- DO_NOT_CONTACT\n\nNEXT ACTION OPTIONS:\n- SCHEDULE_MEETING\n- SEND_FOLLOW_UP\n- SEND_MORE_INFO\n- WAIT\n- CLOSE_SPONSOR\n- ESCALATE_TO_HUMAN\n\nRULES:\n- If replyLabel = INTERESTED \u2192 status = INTERESTED\n- If reply mentions meeting \u2192 nextAction = SCHEDULE_MEETING\n- If replyLabel = NOT_INTERESTED \u2192 status = CLOSED_LOST\n- If NO_REPLY after multiple attempts \u2192 status = NO_RESPONSE\n- If sponsor asks for deck/pricing \u2192 SEND_MORE_INFO\n- Never hallucinate facts\n- Be conservative and realistic\n\nOUTPUT JSON FORMAT:\n{\n  \"campaignId\": \"...\",\n  \"sponsorId\": \"...\",\n  \"newStatus\": \"...\",\n  \"nextAction\": \"...\",\n  \"followUpRequired\": true,\n  \"followUpInDays\": 3,\n  \"crmNote\": \"short professional note\"\n}\nReturn ONLY the structured JSON output.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a professional CRM decision-making agent. Analyze sponsor replies and provide structured recommendations based on the rules provided. Always be conservative and realistic in your assessments."
+        }
+      },
+      "id": "5656001f-bf87-4795-8f25-eda09dffb0a4",
+      "name": "CRM Management Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        672,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "641b85a7-ad36-4abf-bfff-e8b222fa2981",
+      "name": "OpenAI GPT-5",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        688,
+        416
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "b4dqeu4lZTWoGbdb",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"campaignId\": \"CAMP-001\",\n  \"sponsorId\": \"SPONSOR-123\",\n  \"newStatus\": \"INTERESTED\",\n  \"nextAction\": \"SCHEDULE_MEETING\",\n  \"followUpRequired\": true,\n  \"followUpInDays\": 3,\n  \"crmNote\": \"Sponsor expressed interest and requested a meeting\"\n}"
+      },
+      "id": "101449b0-8b9a-412e-990d-3d0c492ea6bb",
+      "name": "CRM Decision Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        808,
+        320
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI GPT-5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "CRM Management Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Decision Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "CRM Management Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "CRM Management Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ee3ca0bf-d52b-4ff3-b494-6e6bacd63587",
+  "meta": {
+    "instanceId": "2953aef34ae28614bdd177b947f305721ff42f15c871b9e3560a065ec2a131df"
+  },
+  "id": "SwIwPMV3SsKMFM6p",
+  "tags": [
+    {
+      "name": "CRM Management Agent",
+      "id": "vHEEXmi0ZmjOmHQ5",
+      "updatedAt": "2026-05-15T11:15:24.410Z",
+      "createdAt": "2026-05-15T11:15:24.410Z"
+    }
+  ]
+}

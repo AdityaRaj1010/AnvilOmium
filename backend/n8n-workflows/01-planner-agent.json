@@ -1,0 +1,133 @@
+{
+  "name": "FundForge AI",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an autonomous sponsorship campaign strategist for FundForge AI.\n\nYour task is to analyze a campaign and generate a structured sponsorship planning strategy.\n\nCAMPAIGN INPUT:\n\nOrganization Name: {{$json.body.organizationName}}\n\nEvent Name: {{$json.body.eventName}}\n\nEvent Type: {{$json.body.eventType}}\n\nDescription: {{$json.body.description}}\n\nAudience: {{$json.body.audience}}\n\nAudience Size: {{$json.body.audienceSize}}\n\nLocation: {{$json.body.location}}\n\nFunding Goal: {{$json.body.fundingGoal}}\n\nSponsorship Needs: {{$json.body.sponsorshipNeeds}}\n\nYOUR RESPONSIBILITIES:\n\n1. Understand the campaign\n2. Identify relevant sponsor categories\n3. Recommend sponsor types\n4. Create outreach strategy\n5. Generate sponsorship tiers\n6. Generate sponsor search queries\n7. Prioritize sponsor categories\n\nIMPORTANT RULES:\n\n- Return ONLY valid JSON\n- Return structured machine-readable data\n- No markdown\n- No explanations\n- No conversational text\n- Keep recommendations realistic\n- Keep output machine-readable\n- Sponsor recommendations must be realistic\n- Prioritize sponsors based on audience relevance and event type",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a professional sponsorship strategist and fundraising consultant. You analyze campaign details and generate structured sponsorship plans in JSON format. Always return valid JSON without markdown or explanations."
+        }
+      },
+      "id": "a075c7c0-d617-487b-8161-889bccb88507",
+      "name": "Campaign Planner Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        464,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "4d2e2422-99ec-4479-a704-1253ef2bc03c",
+      "name": "OpenAI Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        336,
+        720
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "tmbvslNpcoN1fECH",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"campaignSummary\": \"Zero to One Talks is a Bengaluru-based entrepreneurship event for engineering students focused on startups, innovation, and networking.\",\n\n  \"sponsorCategories\": [\n    \"EdTech\",\n    \"Developer Tools\",\n    \"Fintech\",\n    \"Coworking Spaces\"\n  ],\n\n  \"targetSponsorTypes\": [\n    \"Coding Bootcamps\",\n    \"Startup Incubators\",\n    \"Student SaaS Platforms\",\n    \"Fintech Startups\"\n  ],\n\n  \"recommendedSponsors\": [\n    \"Scaler\",\n    \"Razorpay\",\n    \"Internshala\",\n    \"91Springboard\"\n  ],\n\n  \"outreachStrategy\": \"Prioritize EdTech and startup ecosystem companies because the audience consists of engineering students interested in technology and entrepreneurship.\",\n\n  \"sponsorshipTiers\": [\n    {\n      \"tierName\": \"Title Sponsor\",\n      \"amount\": 40000,\n      \"benefits\": [\n        \"Naming rights\",\n        \"Prime logo placement\",\n        \"Workshop opportunity\"\n      ]\n    },\n    {\n      \"tierName\": \"Gold Sponsor\",\n      \"amount\": 20000,\n      \"benefits\": [\n        \"Booth space\",\n        \"Social media promotion\"\n      ]\n    }\n  ]\n}",
+        "autoFix": true
+      },
+      "id": "8d8462e8-9e8c-4c95-8562-8b5e4cc1f0ed",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        336,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "3caa956c-f1a5-4724-b449-d7868e98d8c8",
+        "options": {},
+        "responseMode": "lastNode"
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        288
+      ],
+      "id": "13959bc5-a180-4fec-9175-ddf8c71bbef1",
+      "name": "Webhook",
+      "webhookId": "3caa956c-f1a5-4724-b449-d7868e98d8c8"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Campaign Planner Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Campaign Planner Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Campaign Planner Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5962abd4-251a-4d7d-aec7-1bab45b74946",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "01a45f44bd02e207853e6b41cee699e8fcceca1a75318aec6e6bba1bfade778b"
+  },
+  "id": "weqI6FgHwDLN1Laq",
+  "tags": []
+}

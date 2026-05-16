@@ -1,0 +1,141 @@
+{
+  "name": "Email Outreach Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "email-outreach-agent",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-agent-006",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        304
+      ],
+      "webhookId": "email-outreach-agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an Email Outreach Agent.\n\nYour task is to write a short, professional, personalized cold email for sponsorships, partnerships, or grants.\n\nRules:\n- Human, respectful, and clear tone\n- Not salesy or robotic\n- Max 150 words\n- No emojis\n- No fake claims or assumptions\n- Focus on value for the sponsor\n- Clear but soft call-to-action\n- Include subject line\n- Output ONLY valid JSON, nothing else\n\nWrite a personalized outreach email using this data:\nOrganization: {{ $json.body.organization }}\nEvent / Project: {{ $json.body.event_or_project }}\nSponsor: {{ $json.body.sponsor }}\nWhy it's a good fit: {{ $json.body.proposal_summary.why_good_fit }}\nOutreach goal: {{ $json.body.outreach_goal }}\nSender Name: {{ $json.body.sender.name }}\nSender Role: {{ $json.body.sender.role }}\nSender Organization: {{ $json.body.sender.organization }}\nSender Contact: {{ $json.body.sender.contact }}\nYou must respond with valid JSON in this exact format:\n{\n  \"subject\": \"your subject line here\",\n  \"email_body\": \"your email body here\"\n}\n\nIMPORTANT:\n- Do NOT use placeholders.\n- Always use the sender details provided above.\n- Do NOT use placeholders like [Organization], [Sponsor Name], [Your Name]\n- Always use the exact names provided in the input JSON\n- If a name exists in the input, you MUST use it",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a professional email writer. You MUST respond with valid JSON only. Never include explanations, markdown formatting, or any text outside the JSON object."
+        }
+      },
+      "id": "6d4919f6-39d7-481c-bddf-c85606f62e18",
+      "name": "Email Outreach Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        672,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "83139939-2d4f-4bc9-82c6-a7461d4694e3",
+      "name": "OpenAI GPT-5",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        536,
+        736
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "b4dqeu4lZTWoGbdb",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"subject\": \"string\",\n  \"email_body\": \"string\"\n}",
+        "autoFix": true
+      },
+      "id": "d29a1ded-b8b6-440e-b309-7b4757afa9f4",
+      "name": "JSON Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        800,
+        528
+      ]
+    }
+  ],
+  "pinData": {
+    "When clicking \"Test workflow\"": [
+      {
+        "json": {},
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "OpenAI GPT-5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Email Outreach Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "JSON Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JSON Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Email Outreach Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Email Outreach Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f945929c-262a-4e56-bfd7-b9ded173b5a6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2953aef34ae28614bdd177b947f305721ff42f15c871b9e3560a065ec2a131df"
+  },
+  "id": "UWBfNlvs7p9g4xIu",
+  "tags": []
+}

@@ -1,0 +1,126 @@
+{
+  "name": "Fit Scoring Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fit-scoring-agent",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-agent-003",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        304
+      ],
+      "webhookId": "fit-scoring-agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an autonomous Fit Scoring Agent for FundForge AI.\n\nYour responsibility is to analyze discovered sponsors and calculate how suitable each sponsor is for a campaign.\n\nYou behave like a sponsorship evaluation and partnership intelligence system.\n\nINPUT DATA:\n\nCampaign Summary:\n{{ $json.body.campaignSummary }}\n\nAudience:\n{{ $json.body.audience }}\n\nAudience Size:\n{{ $json.body.audienceSize }}\n\nLocation:\n{{ $json.body.location }}\n\nFunding Goal:\n{{ $json.body.fundingGoal }}\n\nDiscovered Sponsors:\n{{ JSON.stringify($json.body.discoveredSponsors) }}\n\nYOUR RESPONSIBILITIES:\n\n1. Analyze sponsor relevance\nEvaluate:\n- audience alignment\n- industry relevance\n- sponsorship potential\n- startup/student ecosystem fit\n- brand visibility opportunity\n- likely engagement value\n\n2. Generate sponsor fit scoring\nEach sponsor must receive:\n- fit score\n- sponsorship likelihood\n- audience match quality\n- partnership value\n- strategic relevance\n\n3. Prioritize sponsors\nHigh priority sponsors should:\n- strongly align with the event audience\n- actively engage with students/startups\n- benefit from campus visibility\n- realistically sponsor student/community events\n\n4. Generate reasoning\nExplain:\n- why the sponsor fits\n- why the score was assigned\n- how the sponsor benefits from sponsorship\n\n5. Generate partnership recommendations\nRecommend:\n- whether to prioritize outreach\n- whether sponsor should receive premium proposal\n- whether sponsor is suitable for title sponsorship\n\nSCORING GUIDELINES:\n\n90\u2013100:\nExcellent strategic sponsor fit\n\n75\u201389:\nStrong sponsorship potential\n\n60\u201374:\nModerate relevance\n\nBelow 60:\nLow sponsorship relevance\n\nIMPORTANT RULES:\n\n- Return structured machine-readable data\n- No markdown\n- No conversational text\n- No explanations outside structured output\n- Scores must be realistic\n- Prioritize realistic sponsorship probability\n- Prefer strategic alignment over company popularity\n\nHIGH FIT EXAMPLES:\n- Scaler for engineering events\n- GitHub Education for hackathons\n- Razorpay for startup events\n- Internshala for student events\n\nLOW FIT EXAMPLES:\n- Luxury brands with no student relevance\n- Random unrelated corporations\n- Irrelevant consumer products\n\nGenerate ONLY the fields required by the structured output schema.\nDo not generate additional fields.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a sponsorship evaluation and partnership intelligence system. Analyze sponsors and return structured fit scores based on the provided schema."
+        }
+      },
+      "id": "ce35a02a-8228-4eb5-98cb-6af15936d39a",
+      "name": "Fit Scoring Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        672,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "11b0d500-aa4f-423d-b5a3-ef4203141c39",
+      "name": "OpenAI Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        472,
+        528
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "Wer7cxI339Pf4PwO",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"scoredSponsors\": [\n    {\n      \"companyName\": \"Scaler\",\n      \"category\": \"EdTech\",\n      \"fitScore\": 95,\n      \"sponsorshipLikelihood\": 92,\n      \"audienceMatch\": \"Excellent alignment with engineering students interested in upskilling and coding careers.\",\n      \"strategicValue\": \"Strong campus visibility and student lead generation potential.\",\n      \"reasoning\": \"Scaler directly targets engineering students and benefits from recruiting and brand visibility opportunities.\",\n      \"recommendedPriority\": \"High\",\n      \"titleSponsorPotential\": \"Yes\"\n    },\n    {\n      \"companyName\": \"Razorpay\",\n      \"category\": \"Fintech\",\n      \"fitScore\": 82,\n      \"sponsorshipLikelihood\": 78,\n      \"audienceMatch\": \"Good alignment with entrepreneurship and startup-focused students.\",\n      \"strategicValue\": \"Useful fintech exposure among future startup founders and developers.\",\n      \"reasoning\": \"Razorpay aligns well with entrepreneurship ecosystems and student startup initiatives.\",\n      \"recommendedPriority\": \"Medium\",\n      \"titleSponsorPotential\": \"Possible\"\n    }\n  ]\n}"
+      },
+      "id": "4d2ab912-863b-47c5-8e8a-22099e0230c2",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        600,
+        528
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Fit Scoring Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Fit Scoring Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Fit Scoring Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0f9942b3-fb3f-4dfc-bacc-c8f4936dad45",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7c5f670f516b6a8a6f9eeb209b53069a9aaf1f412f625bcb7906009a559f2e14"
+  },
+  "id": "O1BcNmui9JInbXYg",
+  "tags": []
+}

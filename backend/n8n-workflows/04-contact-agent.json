@@ -1,0 +1,127 @@
+{
+  "name": "Contact Intelligence Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "contact-intelligence-agent",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-node-001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        304
+      ],
+      "webhookId": "contact-intelligence-agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an autonomous Contact Intelligence Agent for FundForge AI.\n\nYour responsibility is to identify the best sponsorship outreach channels and contact targets for potential sponsors.\n\nYou behave like a sponsorship outreach research specialist.\n\nINPUT DATA:\n\nCampaign Summary:\n{{ $json.body.campaignSummary }}\n\nAudience:\n{{ $json.body.audience }}\n\nLocation:\n{{ $json.body.location }}\n\nScored Sponsors:\n{{ JSON.stringify($json.body.scoredSponsors) }}\n\nYOUR RESPONSIBILITIES:\n\n1. Analyze sponsor outreach suitability\nDetermine:\n- who should be contacted\n- which department is most relevant\n- best outreach channel\n- sponsorship decision likelihood\n\n2. Generate contact targeting intelligence\nFor every sponsor generate:\n- ideal contact role\n- likely department\n- recommended communication channel\n- outreach difficulty\n- expected response probability\n\n3. Recommend sponsorship outreach strategy\nChoose the best outreach methods:\n- email\n- LinkedIn\n- partnership forms\n- startup community introductions\n- founder outreach\n- campus partnership outreach\n\n4. Generate realistic outreach guidance\nPrioritize:\n- partnership teams\n- marketing teams\n- developer relations teams\n- campus hiring teams\n- startup ecosystem teams\n\n5. Avoid unrealistic contact suggestions\nDo NOT:\n- invent personal names\n- invent fake email addresses\n- claim certainty about unavailable contacts\n\nInstead:\n- suggest realistic decision-maker roles\n- estimate confidence levels\n- recommend best outreach pathways\n\nCONTACT STRATEGY GUIDELINES:\n\nEdTech Companies:\n- prioritize campus partnerships\n- student growth teams\n- developer evangelism\n- marketing partnerships\n\nFintech Companies:\n- prioritize startup ecosystem teams\n- developer relations\n- partnerships teams\n\nCoworking Spaces:\n- prioritize community managers\n- startup ecosystem leads\n- partnership managers\n\nDeveloper Tools:\n- prioritize developer relations\n- community growth\n- education partnerships\n\nIMPORTANT RULES:\n\n- Return structured machine-readable data\n- No markdown\n- No conversational text\n- No fake personal identities\n- No hallucinated email addresses\n- Outreach recommendations must be realistic\n- Focus on sponsorship acquisition practicality\n\nGenerate ONLY the fields required by the structured output schema.\nDo not generate additional fields.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a sponsorship outreach research specialist. Analyze sponsor data and generate contact intelligence recommendations based on the structured schema provided."
+        }
+      },
+      "id": "9a71c50e-9395-4860-8851-7b1a6e2f2398",
+      "name": "Contact Intelligence Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        672,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "d480ecbf-5ffd-4a50-b577-4b61d68f1ad3",
+      "name": "OpenAI Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        472,
+        528
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "l0rYMlM1sRsfPelL",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"contactIntelligence\": [\n    {\n      \"companyName\": \"Scaler\",\n      \"idealContactRole\": \"Campus Partnerships Manager\",\n      \"targetDepartment\": \"Student Growth & Partnerships\",\n      \"recommendedChannel\": \"LinkedIn + official partnerships email\",\n      \"responseProbability\": 88,\n      \"recommendedApproach\": \"Lead with engineering student audience relevance and campus branding opportunities.\",\n      \"reasoning\": \"Scaler actively targets engineering students through educational partnerships.\"\n    }\n  ]\n}"
+      },
+      "id": "1cd7f7ae-96ab-49cc-9dba-b27ca4c1f39d",
+      "name": "Contact Intelligence Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        608,
+        528
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Contact Intelligence Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contact Intelligence Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Contact Intelligence Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Contact Intelligence Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "128dbfbb-7ddf-4946-9a95-ad142b069679",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2eb0454601107cb9e1d65bab9d6ae4c4330bc185a63c131b06997040eeed7cb"
+  },
+  "id": "XZ04v2ahXJTbBuUy",
+  "tags": []
+}
